@@ -2,13 +2,17 @@ FROM python:3.13-slim
 
 WORKDIR /app
 
-COPY pyproject.toml .
+# Run as a non-root user.
+RUN useradd --create-home --uid 10001 appuser
 
+COPY pyproject.toml .
 COPY app ./app
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir . \
+    && mkdir -p data \
+    && chown -R appuser:appuser /app
 
-RUN mkdir -p data
+USER appuser
 
 EXPOSE 7001
 
